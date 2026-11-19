@@ -6,6 +6,8 @@
 <link rel="icon" type="image/jpeg" href="favicon.jpg">
 <title>バス時刻表配信 created by yachiP</title>
 <style>
+.error-notice{display:block;margin:14px 0 0;padding:16px 18px;background:#fff0ef;color:#b42318;border:3px solid #d93025;border-radius:12px;text-align:center;font-size:clamp(20px,4vw,30px);font-weight:800;line-height:1.45}
+.error-notice .notice-title{display:block;font-size:clamp(24px,5vw,34px);margin-bottom:5px}
 .release-banner{display:inline-block;margin-top:8px;padding:7px 14px;background:#ffeb3b;color:#111;border:2px solid #d6aa00;border-radius:7px;font-size:16px;font-weight:800}
 :root{--blue:#32a9d6;--blue-bg:#eaf8fd;--orange:#ed963b;--orange-bg:#fff4e8;--green:#83b83e;--green-bg:#f2f9e9;--ink:#17212b;--muted:#667585;--line:#e3e9ef;--bg:#f5f8fb}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Yu Gothic Medium","游ゴシック Medium","YuGothic Medium","Yu Gothic","游ゴシック体",Meiryo,sans-serif;font-weight:500}
@@ -67,7 +69,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.28</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.29</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -76,6 +78,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
     </div>
   </div>
   <div class="release-banner">祝　正式リリース！！！！！</div>
+  <div class="error-notice"><span class="notice-title">⚠️ お知らせ</span>一時的なエラーのためデータが不足している可能性があります<br>12月までには復旧します</div>
 </header>
 <main>
 
