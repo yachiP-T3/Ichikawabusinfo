@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.32</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.33</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -180,6 +180,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
   <div class="panel">
     <h3>登録済みの便</h3>
     <div class="row"><div><label>日付</label><input type="date" id="adminDate"></div><div><label>発車場所</label><select id="adminStop"></select></div></div>
+    <div class="actions"><button type="button" class="btn" id="deleteDayStopTrips">この日付・発車場所の便を一括削除</button></div>
     <div id="adminTrips"></div>
   </div>
   <div class="panel">
@@ -751,6 +752,21 @@ window.removeTrip=async id=>{
  if(error){$("adminMessage").textContent="削除できませんでした："+error.message;return}
  trips=trips.filter(t=>t.id!==id);renderAdmin();refreshViews();
 };
+$("deleteDayStopTrips").addEventListener("click",async()=>{
+ if(currentAuthUser?.id!==ADMIN_UID){$("adminMessage").textContent="管理者としてログインしてください。";return;}
+ const date=$("adminDate").value,stop=$("adminStop").value;
+ if(!date||!stop){$("adminMessage").textContent="日付と発車場所を選択してください。";return;}
+ const targets=trips.filter(t=>t.date===date&&t.stop===stop);
+ if(!targets.length){$("adminMessage").textContent="削除する便はありません。";return;}
+ if(!confirm(date+" の「"+displayStopName(stop)+"」発、"+targets.length+"便をすべて削除します。\nこの操作は取り消せません。よろしいですか？"))return;
+ $("deleteDayStopTrips").disabled=true;$("adminMessage").textContent="一括削除中…";
+ const {error}=await authClient.from("trips").delete().eq("date",date).eq("stop",stop);
+ $("deleteDayStopTrips").disabled=false;
+ if(error){$("adminMessage").textContent="一括削除できませんでした："+error.message;return;}
+ trips=trips.filter(t=>!(t.date===date&&t.stop===stop));
+ $("adminMessage").textContent=date+" の「"+displayStopName(stop)+"」発の便を"+targets.length+"便削除しました。";
+ renderAdmin();refreshViews();showToast(targets.length+"便を一括削除したよ！");
+});
 $("adminStop").addEventListener("change",renderAdmin);$("adminDate").addEventListener("change",renderAdmin);$("ttDate").addEventListener("change",renderTimetable);
 $("addTrip").addEventListener("click",async()=>{
  const date=$("addDate").value,time=$("addTime").value,stop=$("addStop").value,route=$("addRoute").value;
