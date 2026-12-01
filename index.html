@@ -330,8 +330,20 @@ let trips=[];
 let tripsLoaded=false;
 function mapTrip(row){return {id:row.id,date:row.date,time:String(row.time||"").slice(0,5),stop:row.stop,route:row.route,displayDest:row.display_dest||"",via:row.via||""};}
 async function loadTripsFromCloud(){
-  const {data,error}=await authClient.from("trips").select("*").order("date").order("time");
-  if(error){
+  const pageSize=1000;
+  const allRows=[];
+  let offset=0;
+  try{
+    while(true){
+      const {data,error}=await authClient.from("trips").select("*")
+        .order("date").order("time").range(offset,offset+pageSize-1);
+      if(error)throw error;
+      const page=data||[];
+      allRows.push(...page);
+      if(page.length<pageSize)break;
+      offset+=pageSize;
+    }
+  }catch(error){
     tripsLoaded=false;
     const msg="時刻表データを読み込めませんでした："+error.message;
     $("adminMessage").textContent=msg;
@@ -339,7 +351,7 @@ async function loadTripsFromCloud(){
     $("ttResult").innerHTML='<div class="empty">'+msg+'</div>';
     return false;
   }
-  trips=(data||[]).map(mapTrip);
+  trips=allRows.map(mapTrip);
   tripsLoaded=true;
   refreshViews();
   renderAdmin();
