@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.36</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.37</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -690,7 +690,7 @@ function updateFixedForm(resetChecks=true){
  const container=$("fixedHours");
  const previous=[...container.querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
  container.innerHTML=hours.length?hours.map(hour=>'<label style="display:inline-flex;align-items:center;gap:6px;margin:2px 8px 2px 0;padding:7px 10px;border:1px solid #d5dee7;border-radius:8px;background:#f8fafc"><input type="checkbox" value="'+hour+'" style="width:auto;margin:0">'+Number(hour)+'時台</label>').join(""):'<span class="muted">選択できる時間帯がありません。</span>';
- const defaults=mode==="auto"?(stop==="市川大野駅"?hours:["12","13","14","15","16","17","18"]):type==="weekday"?["15","16","17","18"]:["12","13","14","15","16","17","18"];
+ const defaults=mode==="auto"?(stop.endsWith("駅")?["06","07","08"]:["12","13","14","15","16","17","18"]):type==="weekday"?["15","16","17","18"]:["12","13","14","15","16","17","18"];
  const checks=[...container.querySelectorAll('input[type="checkbox"]')];
  checks.forEach(input=>{input.checked=resetChecks?defaults.includes(input.value):previous.includes(input.value);});
  const selectedHours=checks.filter(input=>input.checked).map(input=>input.value);
@@ -702,7 +702,7 @@ function updateFixedForm(resetChecks=true){
    const d=new Date(date+"T00:00:00");d.setDate(d.getDate()+day);
    const dayDate=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
    const dayType=mode==="auto"?fixedDayType(dayDate):mode;
-   const dayWindow=mode==="auto"&&stop!=="市川大野駅"?fixedHourWindow(dayDate):null;
+   const dayWindow=mode==="auto"?(stop.endsWith("駅")?["06","07","08"]:fixedHourWindow(dayDate)):null;
    previewRows.push(...fixedRowsForDate(stop,dayDate,dayType).filter(row=>selectedHours.includes(row.time.slice(0,2))&&(!dayWindow||dayWindow.includes(row.time.slice(0,2)))));
   }
  }
@@ -733,7 +733,7 @@ async function registerFixedSchedule(){
   const d=new Date(start+"T00:00:00");d.setDate(d.getDate()+day);
   const date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const type=mode==="auto"?fixedDayType(date):mode;
-  const dayWindow=mode==="auto"&&stop!=="市川大野駅"?fixedHourWindow(date):null;
+  const dayWindow=mode==="auto"?(stop.endsWith("駅")?["06","07","08"]:fixedHourWindow(date)):null;
   const rows=fixedRowsForDate(stop,date,type);
   for(const row of rows){
    const hour=row.time.slice(0,2);
