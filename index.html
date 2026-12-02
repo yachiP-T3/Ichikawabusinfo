@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.33</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.34</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -167,8 +167,8 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
   </div>
   <div class="panel">
     <h3>固定時刻を登録する</h3>
-    <p class="muted">期間を指定すると、その期間の全日付に選択した同じダイヤ種別の固定便を登録します。曜日に関係なく、選択したダイヤを適用します。</p>
-    <div class="row"><div><label>開始日</label><input type="date" id="fixedStartDate"></div><div><label>終了日</label><input type="date" id="fixedEndDate"></div><div><label>ダイヤ種別</label><select id="fixedScheduleType"><option value="weekday">平日ダイヤ</option><option value="saturday">土曜ダイヤ</option><option value="holiday">日曜・祝日ダイヤ</option></select></div><div><label>発車場所</label><select id="fixedStop"></select></div><div><label>時間帯（複数選択可）</label><div id="fixedHours" style="display:flex;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid #ccd6df;border-radius:9px;background:#fff;min-height:44px"></div><p class="muted" style="margin:6px 0 0">複数の時間帯にチェックを入れられます。</p></div></div>
+    <p class="muted">期間を指定できます。「日付に応じて自動」を選ぶと、平日・土曜・日曜祝日それぞれのダイヤを日付ごとに自動で切り替えて登録します。</p>
+    <div class="row"><div><label>開始日</label><input type="date" id="fixedStartDate"></div><div><label>終了日</label><input type="date" id="fixedEndDate"></div><div><label>ダイヤ種別</label><select id="fixedScheduleType"><option value="auto">日付に応じて自動</option><option value="weekday">平日ダイヤ</option><option value="saturday">土曜ダイヤ</option><option value="holiday">日曜・祝日ダイヤ</option></select></div><div><label>発車場所</label><select id="fixedStop"></select></div><div><label>時間帯（複数選択可）</label><div id="fixedHours" style="display:flex;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid #ccd6df;border-radius:9px;background:#fff;min-height:44px"></div><p class="muted" style="margin:6px 0 0">複数の時間帯にチェックを入れられます。</p></div></div>
     <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px">
       <label style="display:flex;align-items:center;gap:7px;margin:0"><input type="checkbox" id="fixedBus" checked style="width:auto">路線バス</label>
       <label id="fixedTempLabel" style="display:flex;align-items:center;gap:7px;margin:0"><input type="checkbox" id="fixedTemp" checked style="width:auto">臨時便</label>
@@ -418,7 +418,7 @@ function fillRouteDetails(){
 }
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 options("adminStop",places);options("copyStop",places);
-const fixedPlaces=["本八幡駅","市川大野駅","西船橋駅","市川駅","市川学園（本八幡）","市川学園（市川大野）","市川学園（市川駅）"];options("fixedStop",fixedPlaces);$("fixedStartDate").value=today();$("fixedEndDate").value=today();$("fixedScheduleType").value=fixedDayType($("fixedStartDate").value);$("fixedStartDate").addEventListener("change",()=>{$("fixedScheduleType").value=fixedDayType($("fixedStartDate").value);updateFixedForm(true);});$("fixedEndDate").addEventListener("change",()=>updateFixedForm(false));$("fixedScheduleType").addEventListener("change",()=>updateFixedForm(true));$("fixedStop").addEventListener("change",()=>updateFixedForm(true));$("fixedHours").addEventListener("change",()=>updateFixedForm(false));$("registerFixed").addEventListener("click",registerFixedSchedule);
+const fixedPlaces=["本八幡駅","市川大野駅","西船橋駅","市川駅","市川学園（本八幡）","市川学園（市川大野）","市川学園（市川駅）"];options("fixedStop",fixedPlaces);$("fixedStartDate").value=today();$("fixedEndDate").value=today();$("fixedScheduleType").value="auto";$("fixedStartDate").addEventListener("change",()=>updateFixedForm(true));$("fixedEndDate").addEventListener("change",()=>updateFixedForm(false));$("fixedScheduleType").addEventListener("change",()=>updateFixedForm(true));$("fixedStop").addEventListener("change",()=>updateFixedForm(true));$("fixedHours").addEventListener("change",()=>updateFixedForm(false));$("registerFixed").addEventListener("click",registerFixedSchedule);
 ["ttDate","addDate","adminDate","copyFrom","copyTo"].forEach(id=>$(id).value=today());
 fillRouteDetails();
 function go(page){document.querySelectorAll("main>section").forEach(x=>x.classList.add("hidden"));$(page).classList.remove("hidden");if(page==="departures")renderDepartures();if(page==="timetable")renderTimetable();if(page==="admin")refreshAuthState();window.scrollTo(0,0)}
@@ -676,8 +676,10 @@ function fixedDayType(value){const p=value.split("-").map(Number);const d=new Da
 function fixedDayLabel(type){return type==="weekday"?"平日ダイヤ":type==="saturday"?"土曜ダイヤ":"日曜・祝日ダイヤ";}
 function fixedRowsForDate(stop,date,typeOverride){const type=typeOverride||fixedDayType(date);return parseFixedRows(fixedScheduleData[stop]?.[type]||"");}
 function updateFixedForm(resetChecks=true){
- const date=$("fixedStartDate").value,endDate=$("fixedEndDate").value,stop=$("fixedStop").value,type=date?$("fixedScheduleType").value||fixedDayType(date):"";
- const rows=type?fixedRowsForDate(stop,date,type):[];
+ const date=$("fixedStartDate").value,endDate=$("fixedEndDate").value,stop=$("fixedStop").value;
+ const mode=$("fixedScheduleType").value||"auto",type=mode==="auto"?(date?fixedDayType(date):"weekday"):mode;
+ const types=mode==="auto"?["weekday","saturday","holiday"]:[type];
+ const rows=types.flatMap(t=>fixedRowsForDate(stop,date||today(),t));
  const isSchoolDeparture=stop.startsWith("市川学園");
  const hours=isSchoolDeparture?["12","13","14","15","16","17","18"]:[...new Set(rows.map(row=>row.time.slice(0,2)))].sort();
  const container=$("fixedHours");
@@ -688,16 +690,16 @@ function updateFixedForm(resetChecks=true){
  const selectedHours=checks.filter(input=>input.checked).map(input=>input.value);
  const hourRows=rows.filter(row=>selectedHours.includes(row.time.slice(0,2)));
  const hasBus=hourRows.some(row=>row.route!=="臨時"),hasTemp=hourRows.some(row=>row.route==="臨時");
- $("fixedBus").disabled=!hasBus;
- $("fixedTemp").disabled=!hasTemp;
+ $("fixedBus").disabled=!hasBus;$("fixedTemp").disabled=!hasTemp;
  $("fixedTempLabel").classList.toggle("hidden",!rows.some(row=>row.route==="臨時"));
  if(resetChecks){$("fixedBus").checked=hasBus;$("fixedTemp").checked=hasTemp;}
  else{if(!hasBus)$("fixedBus").checked=false;if(!hasTemp)$("fixedTemp").checked=false;}
- const selectedRows=rows.filter(row=>selectedHours.includes(row.time.slice(0,2)));
  const rangeValid=date&&endDate&&endDate>=date;
  const rangeDays=rangeValid?Math.round((new Date(endDate+"T00:00:00")-new Date(date+"T00:00:00"))/86400000)+1:0;
+ const modeLabel=mode==="auto"?"日付に応じて自動（平日・土曜・日曜祝日）":fixedDayLabel(type);
+ const perDay=rows.filter(row=>selectedHours.includes(row.time.slice(0,2))&&(row.route==="臨時"?$("fixedTemp").checked:$("fixedBus").checked)).length;
  $("fixedDayType").textContent=rangeValid
-  ?fixedDayLabel(type)+" ／ "+date+" ～ "+endDate+"（"+rangeDays+"日間） ／ "+(hours.length?(selectedHours.length?selectedHours.map(hour=>Number(hour)+"時台").join("・")+"：":"時間帯未選択 ／ ")+selectedRows.length+"便（1日あたり・路線バス："+selectedRows.filter(row=>row.route!=="臨時").length+"便・臨時："+selectedRows.filter(row=>row.route==="臨時").length+"便）":"この発車場所・ダイヤ種別の固定時刻はありません")
+  ?modeLabel+" ／ "+date+" ～ "+endDate+"（"+rangeDays+"日間） ／ "+(hours.length?(selectedHours.length?selectedHours.map(hour=>Number(hour)+"時台").join("・")+"：":"時間帯未選択 ／ ")+perDay+"便（表示中のダイヤ種別での目安）":"この発車場所・ダイヤ種別の固定時刻はありません")
   :"開始日・終了日を正しく選択してください。";
  $("fixedMessage").textContent="";
 }
@@ -707,18 +709,19 @@ async function registerFixedSchedule(){
  if(!start||!end||end<start){$("fixedMessage").textContent="開始日と終了日を正しく選択してください。";return;}
  const dayCount=Math.round((new Date(end+"T00:00:00")-new Date(start+"T00:00:00"))/86400000)+1;
  if(dayCount>366){$("fixedMessage").textContent="一度に登録できる期間は366日以内です。";return;}
- const type=$("fixedScheduleType").value||fixedDayType(start),rows=fixedRowsForDate(stop,start,type);
- if(!rows.length){$("fixedMessage").textContent="この発車場所・ダイヤ種別の固定時刻はありません。";return;}
+ const mode=$("fixedScheduleType").value||"auto";
  const selectedHours=[...$("fixedHours").querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
  if(!selectedHours.length){$("fixedMessage").textContent="登録する時間帯を1つ以上選択してください。";return;}
- const selected=rows.filter(x=>selectedHours.includes(x.time.slice(0,2))&&(x.route==="臨時"?$("fixedTemp").checked:$("fixedBus").checked));
- if(!selected.length){$("fixedMessage").textContent="登録する便種別を選択してください。";return;}
  const existing=new Set(trips.filter(t=>t.stop===stop&&t.date>=start&&t.date<=end).map(t=>t.date+"|"+t.time+"|"+t.route));
  const fresh=[],duplicates=[];
  for(let day=0;day<dayCount;day++){
   const d=new Date(start+"T00:00:00");d.setDate(d.getDate()+day);
   const date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-  for(const row of selected){
+  const type=mode==="auto"?fixedDayType(date):mode;
+  const rows=fixedRowsForDate(stop,date,type);
+  for(const row of rows){
+   if(!selectedHours.includes(row.time.slice(0,2)))continue;
+   if(row.route==="臨時"?!$("fixedTemp").checked:!$("fixedBus").checked)continue;
    const key=date+"|"+row.time+"|"+row.route;
    if(existing.has(key)){duplicates.push({date,row});continue;}
    existing.add(key);
@@ -726,6 +729,7 @@ async function registerFixedSchedule(){
    fresh.push({date,time:row.time,stop:stop,route:row.route,display_dest:info?destinationFor(stop,row.route):"",via:info?viaFor(stop,row.route):""});
   }
  }
+ if(!fresh.length){$("fixedMessage").textContent="登録対象の便がありません（時間帯・便種別・既存データを確認してね）。";return;}
  $("registerFixed").disabled=true;$("fixedMessage").textContent="登録中…（"+dayCount+"日分）";
  const inserted=[];
  for(let offset=0;offset<fresh.length;offset+=500){
