@@ -65,16 +65,28 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 /* スマホ表示の文字とボタンをコンパクトに */
 @media(max-width:600px){body{font-size:13px}h2{font-size:17px}h3,.home-heading{font-size:13px}.place{font-size:11px}.home-button{font-size:12px;min-height:46px;padding-top:4px;padding-bottom:4px}.linkcard{min-height:54px;padding-top:10px;padding-bottom:10px} .bigtime{font-size:24px}.muted{font-size:10px}label{font-size:11px}nav button,.btn{font-size:12px;padding-top:6px;padding-bottom:6px}}
 @media(max-width:360px){.brand{font-size:18px}.sub{font-size:10px}.home-button{font-size:10px;min-height:40px;padding-top:3px;padding-bottom:3px}.linkcard{min-height:48px;padding-top:8px;padding-bottom:8px}nav button,.btn{padding-top:5px;padding-bottom:5px}.home-heading{font-size:11px}.place{font-size:10px}.bigtime{font-size:21px}h2{font-size:15px}h3{font-size:12px}th,td{font-size:11px}}
+
+.guide-toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.guide-toc a{display:block;padding:12px 14px;border:1px solid var(--line);border-left:4px solid #32a9d6;border-radius:9px;background:#f8fbfd;color:#1769aa;text-decoration:none;font-weight:700}
+.guide-toc a:hover{background:#eaf8fd}
+.guide-article{scroll-margin-top:16px;line-height:1.85}
+.guide-article h2{padding-bottom:9px;border-bottom:2px solid #eaf1f7}
+.guide-article h3{margin-top:18px}
+.guide-article p{margin:0 0 12px}
+.guide-article ul,.guide-article ol{padding-left:1.6em;line-height:1.9}
+.guide-intro{line-height:1.8}
+
 </style>
 </head>
 <body>
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.40</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.41</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
+      <button type="button" class="home-button route-funabashi header-mini-button" id="guideLink">使い方 →</button>
       <button type="button" class="home-button route-hachiman header-mini-button" id="feedbackLink">ご意見をお願いします →</button>
       <button type="button" class="home-button route-ono header-mini-button" id="headerAdminLink">管理者画面 →</button>
     </div>
@@ -199,6 +211,134 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
     <div id="adminFeedbackList"><div class="empty">読み込み待ち</div></div>
   </div>
   </div>
+</section>
+<section id="guide" class="hidden">
+  <div class="panel guide-intro">
+    <h2>ご利用案内</h2>
+    <p>本日はこのウェブサイトを閲覧くださいまして誠にありがとうございます。<br>制作者のやちPです。</p>
+    <p>簡単にこのサイトや実際のバスの使い方をまとめましたのでよろしければご一読いただければと存じます。</p>
+  </div>
+  <div class="panel">
+    <h2>目次</h2>
+    <div class="guide-toc">
+      <a href="#guide-1">1. 全体的なバスの紹介</a>
+      <a href="#guide-2">2. 本八幡のバス</a>
+      <a href="#guide-3">3. 京成八幡のバス</a>
+      <a href="#guide-4">4. 市川大野のバス</a>
+      <a href="#guide-5">5. 西船橋のバス</a>
+      <a href="#guide-6">6. 市川のバス</a>
+      <a href="#guide-7">7. 駅へ戻るバス</a>
+      <a href="#guide-8">8. サイトの使用方法</a>
+      <a href="#guide-9">9. ご注意</a>
+    </div>
+  </div>
+  <article class="panel guide-article" id="guide-1">
+    <h2>1. 全体的なバスの紹介</h2>
+    <p>市川に行きたい皆様こんにちは。</p>
+    <p>市川というのは鉄道空白地帯とは呼べない程度の立地にあるので、バスの使用をお勧めします。</p>
+    <p>バスは以下の4つの駅から乗ることができます。</p>
+    <ol><li>本八幡駅（京成八幡駅）</li><li>市川大野駅</li><li>西船橋駅</li><li>市川駅</li></ol>
+    <p>それぞれいろいろな個性があります。</p>
+    <p>まあ大してこだわりのない方はお好きなところからご乗車ください。</p>
+    <p>全種類乗らないと気が済まないという方はまあ頑張ってください。</p>
+    <p>市川に入学していらっしゃらない、または労働していらっしゃらない方は難しいかもしれません。</p>
+    <p>ではこれよりそれぞれのバスの紹介に移りますので気になるところから読んでいってくださいね。</p>
+  </article>
+  <article class="panel guide-article" id="guide-2">
+    <h2>2. 本八幡のバス</h2>
+    <h3>本八幡駅からの乗車をお勧めする方々</h3>
+    <ul><li>東京都にお住まいの方</li><li>千葉県の総武線、千葉以南、以東の各JR線、京成線沿線にお住まいの方で、何よりも安定を望まれる方</li></ul>
+    <p>本八幡駅からのバスは、北口2番乗り場から発車します。</p>
+    <p>朝7時ごろにロータリーを一周する行列があればそれが市川学園生の列です。</p>
+    <p>市川学園生の方はおとなしく列に並んでください。</p>
+    <p>待ち時間の目安は、油そばの前で30分、パティオ入口で25分、シャポー入口で20分、サーティーワンの前で15分、デイリーヤマザキの前で10分、1番乗り場の横で5分です。</p>
+    <p>市川学園に在学していない方は列を無視してロータリーを左側に出て、奥のほうの乗り場にお進みください。</p>
+    <p>「京成八幡駅」経由のバスは少し近道をします。大多数はこれです。</p>
+    <p>「鬼越駅」経由のバスは少し遠回りですが、途中で過疎ってる道路を経由するので多少早い可能性があります。</p>
+    <p>「市川学園正門前」行のバスは学校の目の前に到着します。当たったらその日は少しばかり運がいいかもしれません。</p>
+    <p>「スクールバス　市川学園」「臨時　市川学園正門前」の表記のあるバスは途中京成八幡駅にのみ停車します。</p>
+    <p>スクールバスは無料ですが臨時バスは料金が発生します。</p>
+    <p>料金は220円です。</p>
+    <p>全国で利用できる交通系IC（Suica/PASMO/ICOCA/TOICA/Kitaca）と現金が使用できます。</p>
+    <p>乗換案内などの所要時間は信用しないほうが身のためかもしれません。20分以上は見といたほうが良いです。</p>
+    <p>「市川学園」で降りた方は、バスの進行方向に進みすぐの信号を渡って橋を渡った先を右に曲がり、それっぽい角を曲がると到着します。</p>
+    <p>市川学園正門前行のバスであれば、「市川学園」到着前に必ず放送が入るので、そこでは降りずに終点までご乗車ください。</p>
+    <p>「市川学園正門前」で降りた方は、本能に従っておけばつくと思います。</p>
+    <p>本八幡駅発のバスがこのなかで一番多いです。困ったらこれをお勧めします。</p>
+  </article>
+  <article class="panel guide-article" id="guide-3">
+    <h2>3. 京成八幡のバス</h2>
+    <h3>京成八幡駅からの乗車をお勧めする方々</h3>
+    <ul><li>京成線沿線にお住まいであり、絶対に歩きたくないという方</li></ul>
+    <p>本八幡駅で満員になったバスがやってきます。1台に1本しか乗れないということも日常です。</p>
+    <p>本八幡駅からの乗車を強くお勧めします。歩いて2分ほどです。</p>
+    <p>それでも京成八幡から乗りたいという方は、改札を出て左の階段を下りて、左に曲がって踏切を渡り、少し歩くとバス停があります。</p>
+    <p>市川学園に向かいたい方はバス停の向こう側（奥側）に並ぶのがマナーのようです。</p>
+  </article>
+  <article class="panel guide-article" id="guide-4">
+    <h2>4. 市川大野のバス</h2>
+    <h3>市川大野駅からの乗車をお勧めする方々</h3>
+    <ul><li>武蔵野線沿線の方（東松戸、吉川、南越谷、武蔵浦和）</li><li>常磐線沿線の方（新松戸経由北千住、松戸、柏、我孫子、取手、湖北）</li><li>TX沿線の方（南流山経由八潮、流山おおたかの森、守谷、つくば）</li></ul>
+    <p>市川大野駅からのバスは、道路の反対側のバス停から発車します。</p>
+    <p>来たバスに乗ればつきます。</p>
+    <p>スクールバスは料金は発生しません。</p>
+    <p>まれに臨時バスが来る可能性があります。運賃が発生します。残念でした。</p>
+    <p>料金は210円です。</p>
+    <p>全国で利用できる交通系IC（Suica/PASMO/ICOCA/TOICA/Kitaca）と現金が使用できます。</p>
+    <p>13分ほどかかります。</p>
+    <p>「市川学園」で降りた方はバスの進行方向と反対に歩き出し、すぐ右にある橋を渡り右に曲がり、いい感じのところで左に曲がると到着します。</p>
+    <p>「市川学園正門前」で降りた方は、本能に従っておけばつくと思います。</p>
+    <p>本八幡発に続いて本数が2番目に多いです。</p>
+  </article>
+  <article class="panel guide-article" id="guide-5">
+    <h2>5. 西船橋のバス</h2>
+    <h3>西船橋駅からの乗車をお勧めする方</h3>
+    <ul><li>バスに少しでも長く滞在したい方</li><li>東葉高速線、東西線沿線の方（東葉勝田台、八千代緑が丘、北習志野、妙典、葛西、南砂町）</li></ul>
+    <p>西船橋駅からのバスは、北口6番乗り場から発車します。</p>
+    <p>このバスは京成バスの路線図にもなく乗換案内にも表示されませんが、一般人も乗車することができます。</p>
+    <p>「西55 直通 市川学園正門前」と書かれたバスは乗車できます。</p>
+    <p>緑色の大型バスが来る場合があります。市川学園生のみ乗車できます。無料です。</p>
+    <p>その場合必ず席に座る必要があります。</p>
+    <p>料金は290円です。</p>
+    <p>全国で利用できる交通系IC（Suica/PASMO/ICOCA/TOICA/Kitaca）と現金が使用できます。</p>
+  </article>
+  <article class="panel guide-article" id="guide-6">
+    <h2>6. 市川のバス</h2>
+    <h3>市川駅からの乗車をお勧めする方</h3>
+    <ul><li>総武線沿線にお住まいの上で、多少の危険を負ってでも着席可能性を得たいギャンブラーな皆様</li></ul>
+    <p>市川駅からのバスは北口2番乗り場から発車します。</p>
+    <p>北口を出て左に曲がり「市川総合病院」と書かれた赤色の案内に沿って歩くとバス停につきます。</p>
+    <p>25分ほどかかる上に本数も少ないですが着席可能性が極めて高いです。</p>
+    <p>知る人ぞ知る裏ルートといった感じでしょうか。</p>
+    <p>終着の市川学園で降りてください。</p>
+    <p>料金は260円です。</p>
+    <p>全国で利用できる交通系IC（Suica/PASMO/ICOCA/TOICA/Kitaca）と現金が使用できます。</p>
+  </article>
+  <article class="panel guide-article" id="guide-7">
+    <h2>7. 駅へ戻るバス</h2>
+    <p>「市川学園」で降りた方は、降りたバス停の反対側のバス停から発車するバスに乗っておけば安心です。</p>
+    <p>ただし、市川大野へ向かう方は、市川大野駅を経由するバスとそうでないものがありますので、確認することをお勧めします。</p>
+    <p>本13/14/15系統が経由します。</p>
+    <p>「市川学園正門前」からのバスに乗りたい方は、学校を出て右にあるバス停の集合体に入ります。</p>
+    <p>左側のバス停が西船橋行きです。</p>
+    <p>右側のバス停は本八幡駅、市川大野駅行が発車します。</p>
+    <p>バスのフロントガラスのドア側下の端に「本八幡駅行き」「市川大野駅行き」と小さく書いていますのでそれで確認してください。</p>
+  </article>
+  <article class="panel guide-article" id="guide-8">
+    <h2>8. サイトの使用方法</h2>
+    <p>ここまで読んでくださった律儀なあなたなら大体わかると思います。</p>
+    <p>すぐにバスに乗りたければ、「先発確認」から、自分の乗るバス停を選択すると、次にやってくるバスとその詳細情報が表示されます。</p>
+    <p>時刻を確認するのであれば、下の「時刻表確認」から、自分の乗るバス停を選択すると、時刻を確認することができます。</p>
+    <p>なお、京成八幡駅で乗降されるのであれば、本八幡駅発着を選択して、「京成八幡駅モード」をオンにしてください。</p>
+  </article>
+  <article class="panel guide-article" id="guide-9">
+    <h2>9. ご注意</h2>
+    <p>このサイトは学校法人市川学園、京成バス千葉ウエストその他いかなる団体の許可承諾を得ていません。</p>
+    <p>機密情報開示等の問題で予告なくサービスを停止、終了する場合があります。</p>
+    <p>データ入力の都合上、月初めはデータが少ない可能性があります。</p>
+    <p>サイトの作成に一部AIを使用しています。</p>
+  </article>
+  <div class="actions"><button type="button" class="btn" id="guideBack">トップページへ戻る</button></div>
 </section>
  <section id="feedback" class="hidden">
    <div class="panel">
@@ -435,6 +575,8 @@ const fixedPlaces=["本八幡駅","市川大野駅","西船橋駅","市川駅","
 fillRouteDetails();
 function go(page){document.querySelectorAll("main>section").forEach(x=>x.classList.add("hidden"));$(page).classList.remove("hidden");if(page==="departures")renderDepartures();if(page==="timetable")renderTimetable();if(page==="admin")refreshAuthState();window.scrollTo(0,0)}
 $("homeTitle").addEventListener("click",()=>go("home"));
+ $("guideLink").addEventListener("click",()=>go("guide"));
+ $("guideBack").addEventListener("click",()=>go("home"));
 $("homeTitle").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go("home")}});
 $("adminLink").addEventListener("click",()=>go("admin"));
 $("feedbackLink").addEventListener("click",()=>go("feedback"));
