@@ -1,0 +1,17 @@
+{
+  "name": "バス時刻表配信 created by yachiP",
+  "short_name": "バス時刻表",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f8fb",
+  "theme_color": "#32a9d6",
+  "icons": [
+    {
+      "src": "favicon.jpg",
+      "sizes": "64x64",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
