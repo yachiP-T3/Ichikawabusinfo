@@ -82,7 +82,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.44</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.45</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -686,6 +686,7 @@ function filtered(stop,date,route){
 }
 function refreshViews(){syncKeiseiModeControls();renderDepartures();renderTimetable()}
 function renderDepartures(){
+ if(!tripsLoaded){$("depResult").innerHTML='<div class="empty">読み込み中…</div>';return;}
  if(!$("depStop").value)return;
  const selected=$("depStop").value;
  const now=new Date();
@@ -753,6 +754,7 @@ function renderDepartures(){
  $("depResult").innerHTML=resultDetailInstruction()+schoolToHachimanNotice(selected)+(modeActive?'<p class="notice" style="margin:10px 0">京成八幡駅の発車時刻は予想です。道路状況などにより、実際の時刻は前後します。</p>':"")+`<p class="muted">${current} 現在 · ${selected} · 今日から明日23:59まで</p>`+empty+timeline;
 }
 function renderTimetable(){
+ if(!tripsLoaded){$("ttResult").innerHTML='<div class="empty">読み込み中…</div>';return;}
  if(!$("ttStop").value)return;
  const stop=$("ttStop").value,modeActive=keiseiHachimanMode&&keiseiModeAvailable(stop);
  const baseList=filtered(stop,$("ttDate").value,$("ttRoute").value).filter(t=>!modeActive||keiseiHachimanRoutes.includes(t.route));
