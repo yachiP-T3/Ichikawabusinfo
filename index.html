@@ -95,7 +95,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.62</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.63</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -655,7 +655,7 @@ async function handleBusSightingAction(button){
   button.disabled=true;message.textContent="登録中…";
   const {data,error}=await authClient.from("bus_sightings").insert({trip_key:button.dataset.tripKey,trip_date:button.dataset.tripDate,vehicle_no:vehicleNo}).select().single();
   button.disabled=false;if(error){message.textContent="登録できませんでした："+error.message;return;}
-  busSightings.push(data);renderDepartures();showToast(vehicleNo+"号車の目撃情報を登録したよ！");
+  busSightings.push(data);busSightingsLoaded=true;renderDepartures();showToast(vehicleNo+"号車の目撃情報を登録したよ！");
  }
 }
 function bindBusSightingControls(root){
