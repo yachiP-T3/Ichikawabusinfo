@@ -84,7 +84,9 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 .guide-intro{line-height:1.8}
 .site-notice{margin:16px 0 18px;border:1px solid #cfe2f2;border-left:5px solid #2587c8;background:#f4faff;border-radius:12px;padding:14px 16px}
 .site-notice h2{margin:0 0 7px;color:#1769aa;font-size:1.08rem}
-.site-notice-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.site-notice details summary{cursor:pointer;color:#1769aa;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
+.site-notice details summary:hover{text-decoration:underline}
+.site-notice-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;margin-top:10px;padding-top:10px;border-top:1px solid #d8e7f3}
 .site-notice-empty{color:#687786}
 
 </style>
@@ -93,7 +95,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.58</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.59</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -109,7 +111,11 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <section id="home">
   <div class="site-notice" id="siteNoticePanel" aria-live="polite">
     <h2>お知らせ</h2>
-    <div class="site-notice-message site-notice-empty" id="siteNoticeMessage">現在のお知らせはありません</div>
+    <div id="siteNoticeEmpty" class="site-notice-empty">現在のお知らせはありません</div>
+    <details id="siteNoticeDetails" hidden>
+      <summary id="siteNoticeTitle"></summary>
+      <div class="site-notice-message" id="siteNoticeBody"></div>
+    </details>
   </div>
   <div class="panel"><h2>先発情報</h2><div class="home-matrix" id="depMatrix">
   <div class="home-group"><h3 class="home-heading">各駅 → 市川学園</h3>
@@ -177,11 +183,14 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 
   <div class="panel">
     <h3>お知らせを管理</h3>
-    <p class="muted">トップページ上部に表示するお知らせを登録・変更できます。改行もそのまま表示されます。</p>
-    <textarea id="siteNoticeInput" rows="4" maxlength="1000" placeholder="例：現在のお知らせはありません"></textarea>
+    <p class="muted">トップページには最新のお知らせ1件だけが表示されます。タイトルを押すと本文が開きます。新しく登録すると前のお知らせは置き換わります。</p>
+    <label for="siteNoticeTitleInput">タイトル</label>
+    <input id="siteNoticeTitleInput" type="text" maxlength="120" placeholder="お知らせのタイトル">
+    <label for="siteNoticeBodyInput">本文</label>
+    <textarea id="siteNoticeBodyInput" rows="5" maxlength="3000" placeholder="お知らせの本文を入力"></textarea>
     <div class="actions">
       <button type="button" class="btn primary" id="saveSiteNotice">お知らせを登録・更新</button>
-      <button type="button" class="btn" id="clearSiteNotice">お知らせを非表示にする</button>
+      <button type="button" class="btn" id="clearSiteNotice">お知らせを削除</button>
     </div>
     <div id="siteNoticeAdminMessage" class="muted" style="margin-top:10px" aria-live="polite"></div>
   </div>
@@ -441,25 +450,38 @@ let currentAuthUser = null;
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 const SITE_NOTICE_ID="00000000-0000-4000-8000-000000000001";
 async function loadSiteNotice(){
-  const message=$("siteNoticeMessage");
-  const {data,error}=await authClient.from("site_notices").select("message,active").eq("id",SITE_NOTICE_ID).maybeSingle();
-  if(error){message.textContent="お知らせを読み込めませんでした。";message.classList.remove("site-notice-empty");return;}
-  if(data?.active&&data.message){message.textContent=data.message;message.classList.remove("site-notice-empty");}
-  else{message.textContent="現在のお知らせはありません";message.classList.add("site-notice-empty");}
+  const empty=$("siteNoticeEmpty"),details=$("siteNoticeDetails");
+  const {data,error}=await authClient.from("site_notices").select("title,body,active").eq("id",SITE_NOTICE_ID).maybeSingle();
+  if(error){empty.textContent="お知らせを読み込めませんでした。";empty.classList.remove("site-notice-empty");details.hidden=true;return;}
+  if(data?.active&&data.title&&data.body){
+    $("siteNoticeTitle").textContent=data.title;
+    $("siteNoticeBody").textContent=data.body;
+    empty.hidden=true;
+    details.hidden=false;
+    details.open=false;
+  }else{
+    empty.textContent="現在のお知らせはありません";
+    empty.classList.add("site-notice-empty");
+    empty.hidden=false;
+    details.hidden=true;
+    details.open=false;
+  }
 }
 async function loadSiteNoticeAdmin(){
   if(currentAuthUser?.id!==ADMIN_UID)return;
-  const {data,error}=await authClient.from("site_notices").select("message,active").eq("id",SITE_NOTICE_ID).maybeSingle();
+  const {data,error}=await authClient.from("site_notices").select("title,body,active").eq("id",SITE_NOTICE_ID).maybeSingle();
   if(error){$("siteNoticeAdminMessage").textContent="お知らせ設定を読み込めませんでした："+error.message;return;}
-  $("siteNoticeInput").value=data?.active?data.message:"";
-  $("siteNoticeAdminMessage").textContent=data?.active?"現在のお知らせを表示中です。":"現在、お知らせは非表示です。";
+  $("siteNoticeTitleInput").value=data?.active?data.title:"";
+  $("siteNoticeBodyInput").value=data?.active?data.body:"";
+  $("siteNoticeAdminMessage").textContent=data?.active?"現在のお知らせを表示中です。":"現在、お知らせはありません。";
 }
 async function saveSiteNotice(){
   if(currentAuthUser?.id!==ADMIN_UID){$("siteNoticeAdminMessage").textContent="管理者としてログインしてください。";return;}
-  const message=$("siteNoticeInput").value.trim();
-  if(!message){$("siteNoticeAdminMessage").textContent="お知らせの文章を入力してください。";return;}
+  const title=$("siteNoticeTitleInput").value.trim();
+  const body=$("siteNoticeBodyInput").value.trim();
+  if(!title||!body){$("siteNoticeAdminMessage").textContent="タイトルと本文の両方を入力してください。";return;}
   $("saveSiteNotice").disabled=true;
-  const {error}=await authClient.from("site_notices").upsert({id:SITE_NOTICE_ID,message,active:true},{onConflict:"id"});
+  const {error}=await authClient.from("site_notices").upsert({id:SITE_NOTICE_ID,title,body,active:true},{onConflict:"id"});
   $("saveSiteNotice").disabled=false;
   if(error){$("siteNoticeAdminMessage").textContent="登録できませんでした："+error.message;return;}
   $("siteNoticeAdminMessage").textContent="お知らせを更新しました。";
@@ -468,15 +490,16 @@ async function saveSiteNotice(){
 }
 async function clearSiteNotice(){
   if(currentAuthUser?.id!==ADMIN_UID){$("siteNoticeAdminMessage").textContent="管理者としてログインしてください。";return;}
-  if(!confirm("現在のお知らせを非表示にする？"))return;
+  if(!confirm("現在のお知らせを削除する？"))return;
   $("clearSiteNotice").disabled=true;
-  const {error}=await authClient.from("site_notices").upsert({id:SITE_NOTICE_ID,message:"",active:false},{onConflict:"id"});
+  const {error}=await authClient.from("site_notices").delete().eq("id",SITE_NOTICE_ID);
   $("clearSiteNotice").disabled=false;
-  if(error){$("siteNoticeAdminMessage").textContent="非表示にできませんでした："+error.message;return;}
-  $("siteNoticeInput").value="";
-  $("siteNoticeAdminMessage").textContent="お知らせを非表示にしました。";
+  if(error){$("siteNoticeAdminMessage").textContent="削除できませんでした："+error.message;return;}
+  $("siteNoticeTitleInput").value="";
+  $("siteNoticeBodyInput").value="";
+  $("siteNoticeAdminMessage").textContent="お知らせを削除しました。";
   await loadSiteNotice();
-  showToast("お知らせを非表示にしたよ！");
+  showToast("お知らせを削除したよ！");
 }
 $("saveSiteNotice").addEventListener("click",saveSiteNotice);
 $("clearSiteNotice").addEventListener("click",clearSiteNotice);
