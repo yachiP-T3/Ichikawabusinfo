@@ -82,6 +82,10 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 .guide-article p{margin:0 0 12px}
 .guide-article ul,.guide-article ol{padding-left:1.6em;line-height:1.9}
 .guide-intro{line-height:1.8}
+.site-notice{margin:16px 0 18px;border:1px solid #cfe2f2;border-left:5px solid #2587c8;background:#f4faff;border-radius:12px;padding:14px 16px}
+.site-notice h2{margin:0 0 7px;color:#1769aa;font-size:1.08rem}
+.site-notice-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.site-notice-empty{color:#687786}
 
 </style>
 </head>
@@ -89,7 +93,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.57</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.58</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -103,6 +107,10 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <main>
 
 <section id="home">
+  <div class="site-notice" id="siteNoticePanel" aria-live="polite">
+    <h2>お知らせ</h2>
+    <div class="site-notice-message site-notice-empty" id="siteNoticeMessage">現在のお知らせはありません</div>
+  </div>
   <div class="panel"><h2>先発情報</h2><div class="home-matrix" id="depMatrix">
   <div class="home-group"><h3 class="home-heading">各駅 → 市川学園</h3>
     <button class="home-button route-hachiman" data-stop="本八幡駅">本八幡駅 発</button>
@@ -167,6 +175,16 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
   </div>
   <div id="adminTools" class="hidden">
 
+  <div class="panel">
+    <h3>お知らせを管理</h3>
+    <p class="muted">トップページ上部に表示するお知らせを登録・変更できます。改行もそのまま表示されます。</p>
+    <textarea id="siteNoticeInput" rows="4" maxlength="1000" placeholder="例：現在のお知らせはありません"></textarea>
+    <div class="actions">
+      <button type="button" class="btn primary" id="saveSiteNotice">お知らせを登録・更新</button>
+      <button type="button" class="btn" id="clearSiteNotice">お知らせを非表示にする</button>
+    </div>
+    <div id="siteNoticeAdminMessage" class="muted" style="margin-top:10px" aria-live="polite"></div>
+  </div>
   <div class="panel">
     <h2>管理画面</h2>
     <div class="notice">時刻表データはSupabaseに保存され、すべての利用者に共通して表示されます。編集できるのは指定された管理者だけです。発車場所は方面ごとに別の停留所として登録します。</div>
@@ -421,6 +439,47 @@ const ADMIN_UID = "9a1ed85a-411f-4b90-b023-c21556cea970";
 const authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentAuthUser = null;
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+const SITE_NOTICE_ID="00000000-0000-4000-8000-000000000001";
+async function loadSiteNotice(){
+  const message=$("siteNoticeMessage");
+  const {data,error}=await authClient.from("site_notices").select("message,active").eq("id",SITE_NOTICE_ID).maybeSingle();
+  if(error){message.textContent="お知らせを読み込めませんでした。";message.classList.remove("site-notice-empty");return;}
+  if(data?.active&&data.message){message.textContent=data.message;message.classList.remove("site-notice-empty");}
+  else{message.textContent="現在のお知らせはありません";message.classList.add("site-notice-empty");}
+}
+async function loadSiteNoticeAdmin(){
+  if(currentAuthUser?.id!==ADMIN_UID)return;
+  const {data,error}=await authClient.from("site_notices").select("message,active").eq("id",SITE_NOTICE_ID).maybeSingle();
+  if(error){$("siteNoticeAdminMessage").textContent="お知らせ設定を読み込めませんでした："+error.message;return;}
+  $("siteNoticeInput").value=data?.active?data.message:"";
+  $("siteNoticeAdminMessage").textContent=data?.active?"現在のお知らせを表示中です。":"現在、お知らせは非表示です。";
+}
+async function saveSiteNotice(){
+  if(currentAuthUser?.id!==ADMIN_UID){$("siteNoticeAdminMessage").textContent="管理者としてログインしてください。";return;}
+  const message=$("siteNoticeInput").value.trim();
+  if(!message){$("siteNoticeAdminMessage").textContent="お知らせの文章を入力してください。";return;}
+  $("saveSiteNotice").disabled=true;
+  const {error}=await authClient.from("site_notices").upsert({id:SITE_NOTICE_ID,message,active:true},{onConflict:"id"});
+  $("saveSiteNotice").disabled=false;
+  if(error){$("siteNoticeAdminMessage").textContent="登録できませんでした："+error.message;return;}
+  $("siteNoticeAdminMessage").textContent="お知らせを更新しました。";
+  await loadSiteNotice();
+  showToast("お知らせを更新したよ！");
+}
+async function clearSiteNotice(){
+  if(currentAuthUser?.id!==ADMIN_UID){$("siteNoticeAdminMessage").textContent="管理者としてログインしてください。";return;}
+  if(!confirm("現在のお知らせを非表示にする？"))return;
+  $("clearSiteNotice").disabled=true;
+  const {error}=await authClient.from("site_notices").upsert({id:SITE_NOTICE_ID,message:"",active:false},{onConflict:"id"});
+  $("clearSiteNotice").disabled=false;
+  if(error){$("siteNoticeAdminMessage").textContent="非表示にできませんでした："+error.message;return;}
+  $("siteNoticeInput").value="";
+  $("siteNoticeAdminMessage").textContent="お知らせを非表示にしました。";
+  await loadSiteNotice();
+  showToast("お知らせを非表示にしたよ！");
+}
+$("saveSiteNotice").addEventListener("click",saveSiteNotice);
+$("clearSiteNotice").addEventListener("click",clearSiteNotice);
 async function loadFeedback(){
   const target=$("adminFeedbackList");
   if(!target||currentAuthUser?.id!==ADMIN_UID)return;
@@ -465,6 +524,7 @@ function updateAuthPanel(){
     $("adminTools").classList.remove("hidden");
     renderAdmin();
     loadFeedback();
+    loadSiteNoticeAdmin();
   }else{
     message.textContent="このアカウントには管理者権限がありません。";
     $("adminTools").classList.add("hidden");
@@ -1026,7 +1086,8 @@ $("copyTrips").addEventListener("click",async()=>{
   const rows=source.map(t=>({date:to,time:t.time,stop:t.stop,route:t.route,display_dest:t.displayDest||"",via:t.via||""}));
   const {error:insertError}=await authClient.from("trips").insert(rows);
   if(insertError)throw insertError;
-  await loadTripsFromCloud();showToast(source.length+"便をコピーしたよ！");
+  await loadSiteNotice();
+loadTripsFromCloud();showToast(source.length+"便をコピーしたよ！");
  }catch(error){alert("コピーできませんでした："+error.message);await loadTripsFromCloud();}
  $("copyTrips").disabled=false;
 });
