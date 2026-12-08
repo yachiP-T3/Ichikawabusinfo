@@ -615,7 +615,7 @@ function fillRouteDetails(){
 }
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 options("adminStop",places);options("copyStop",places);
-const fixedPlaces=["本八幡駅","市川大野駅","西船橋駅","市川駅","市川学園（本八幡）","市川学園（市川大野）","市川学園（市川駅）"];options("fixedStop",fixedPlaces);options("bulkDeleteStop",fixedPlaces);$("bulkDeleteStart").value=today();$("bulkDeleteEnd").value=today();$("bulkDeleteSingleDay").addEventListener("change",()=>{const single=$("bulkDeleteSingleDay").checked;$("bulkDeleteEnd").disabled=single;if(single)$("bulkDeleteEnd").value=$("bulkDeleteStart").value;});$("bulkDeleteStart").addEventListener("change",()=>{if($("bulkDeleteSingleDay").checked)$("bulkDeleteEnd").value=$("bulkDeleteStart").value;});$("bulkDeleteTrips").addEventListener("click",bulkDeleteTrips);$("fixedStartDate").value=today();$("fixedEndDate").value=today();$("fixedScheduleType").value="auto";$("fixedSingleDay").addEventListener("change",()=>{const single=$("fixedSingleDay").checked;$("fixedEndDate").disabled=single;if(single)$("fixedEndDate").value=$("fixedStartDate").value;updateFixedForm(true);});$("fixedStartDate").addEventListener("change",()=>{if($("fixedSingleDay").checked)$("fixedEndDate").value=$("fixedStartDate").value;updateFixedForm(true);});$("fixedEndDate").addEventListener("change",()=>updateFixedForm(false));$("fixedScheduleType").addEventListener("change",()=>updateFixedForm(true));$("fixedStop").addEventListener("change",()=>updateFixedForm(true));$("fixedHours").addEventListener("change",()=>updateFixedForm(false));$("fixedIgnoreDayWindow").addEventListener("change",()=>updateFixedForm(false));$("registerFixed").addEventListener("click",registerFixedSchedule);
+const fixedPlaces=["本八幡駅","市川大野駅","西船橋駅","市川駅","市川学園（本八幡）","市川学園（市川大野）","市川学園（市川駅）"];options("fixedStop",fixedPlaces);options("bulkDeleteStop",fixedPlaces);$("bulkDeleteStart").value=today();$("bulkDeleteEnd").value=today();$("bulkDeleteSingleDay").addEventListener("change",()=>{const single=$("bulkDeleteSingleDay").checked;$("bulkDeleteEnd").disabled=single;if(single)$("bulkDeleteEnd").value=$("bulkDeleteStart").value;});$("bulkDeleteStart").addEventListener("change",()=>{if($("bulkDeleteSingleDay").checked)$("bulkDeleteEnd").value=$("bulkDeleteStart").value;});$("bulkDeleteTrips").addEventListener("click",bulkDeleteTrips);$("fixedStartDate").value=today();$("fixedEndDate").value=today();$("fixedScheduleType").value="auto";$("fixedSingleDay").addEventListener("change",()=>{const single=$("fixedSingleDay").checked;$("fixedEndDate").disabled=single;if(single)$("fixedEndDate").value=$("fixedStartDate").value;updateFixedForm(true);});$("fixedStartDate").addEventListener("change",()=>{if($("fixedSingleDay").checked)$("fixedEndDate").value=$("fixedStartDate").value;updateFixedForm(true);});$("fixedEndDate").addEventListener("change",()=>updateFixedForm(false));$("fixedScheduleType").addEventListener("change",()=>updateFixedForm(true));$("fixedStop").addEventListener("change",()=>updateFixedForm(true));$("fixedHours").addEventListener("change",()=>updateFixedForm(false));$("fixedIgnoreDayWindow").addEventListener("change",()=>updateFixedForm(false));$("fixedBus").addEventListener("change",()=>updateFixedForm(false));$("fixedTemp").addEventListener("change",()=>updateFixedForm(false));$("registerFixed").addEventListener("click",registerFixedSchedule);
 ["ttDate","addDate","adminDate","copyFrom","copyTo"].forEach(id=>$(id).value=today());
 fillRouteDetails();
 function go(page){document.querySelectorAll("main>section").forEach(x=>x.classList.add("hidden"));$(page).classList.remove("hidden");if(page==="departures"||page==="timetable")syncKeiseiModeControls();if(page==="departures")renderDepartures();if(page==="timetable")renderTimetable();if(page==="admin")refreshAuthState();window.scrollTo(0,0)}
@@ -867,7 +867,6 @@ const fixedScheduleData={
   holiday:"07:20-市62,07:45-市62,08:10-市61,08:30-市61,08:50-市61"
  }
 };
-updateFixedForm();
 function parseFixedRows(raw){return raw?raw.split(",").filter(Boolean).map(item=>{const parts=item.split("-");return {time:parts[0],route:parts[1]};}):[];}
 function japaneseHolidays(year){
  const pad=n=>String(n).padStart(2,"0");
@@ -926,6 +925,7 @@ function updateFixedForm(resetChecks=true){
   :"開始日・終了日を正しく選択してください。";
  $("fixedMessage").textContent="";
 }
+updateFixedForm();
 async function registerFixedSchedule(){
  if(currentAuthUser?.id!==ADMIN_UID){$("fixedMessage").textContent="管理者としてログインしてください。";return;}
  const start=$("fixedStartDate").value,end=$("fixedSingleDay").checked?start:$("fixedEndDate").value,stop=$("fixedStop").value;
