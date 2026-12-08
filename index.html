@@ -89,7 +89,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.55</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.56</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -200,6 +200,18 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
     <div class="row"><div><label>日付</label><input type="date" id="adminDate"></div><div><label>発車場所</label><select id="adminStop"></select></div></div>
     <div class="actions"><button type="button" class="btn" id="deleteDayStopTrips">この日付・発車場所の便を一括削除</button></div>
     <div id="adminTrips"></div>
+  </div>
+  <div class="panel">
+    <h3>期間・発車場所ごとに便を一括削除</h3>
+    <div class="row">
+      <div><label>開始日</label><input type="date" id="bulkDeleteStart"></div>
+      <div><label>終了日</label><input type="date" id="bulkDeleteEnd"></div>
+      <div style="display:flex;align-items:end;padding-bottom:8px"><label style="display:flex;align-items:center;gap:7px;margin:0"><input type="checkbox" id="bulkDeleteSingleDay" style="width:auto">開始日のみ（1日だけ削除）</label></div>
+      <div><label>発車場所</label><select id="bulkDeleteStop"></select></div>
+    </div>
+    <p class="muted">指定した期間・発車場所に該当する便を、系統や便種別に関係なくすべて削除します。</p>
+    <div class="actions"><button type="button" class="btn" id="bulkDeleteTrips">この期間の便を一括削除</button></div>
+    <div id="bulkDeleteMessage" class="muted" style="margin-top:10px" aria-live="polite"></div>
   </div>
   <div class="panel">
     <h3>時刻表を別の日にコピー</h3>
@@ -514,6 +526,33 @@ async function loadTripsFromCloud(){
   return true;
 }
 
+async function bulkDeleteTrips(){
+ if(currentAuthUser?.id!==ADMIN_UID){$("bulkDeleteMessage").textContent="管理者としてログインしてください。";return;}
+ const start=$("bulkDeleteStart").value;
+ const end=$("bulkDeleteSingleDay").checked?start:$("bulkDeleteEnd").value;
+ const stop=$("bulkDeleteStop").value;
+ if(!start||!end||end<start){$("bulkDeleteMessage").textContent="開始日と終了日を正しく選択してください。";return;}
+ const days=Math.round((new Date(end+"T00:00:00")-new Date(start+"T00:00:00"))/86400000)+1;
+ if(days>366){$("bulkDeleteMessage").textContent="一度に削除できる期間は366日以内です。";return;}
+ $("bulkDeleteTrips").disabled=true;
+ $("bulkDeleteMessage").textContent="削除対象を確認中…";
+ try{
+  const {data,error}=await authClient.from("trips").select("id").eq("stop",stop).gte("date",start).lte("date",end);
+  if(error)throw error;
+  const count=(data||[]).length;
+  if(!count){$("bulkDeleteMessage").textContent="指定した期間・発車場所に削除する便はありません。";return;}
+  const range=start===end?start:start+" ～ "+end;
+  if(!confirm(range+" の「"+displayStopName(stop)+"」発、"+count+"便をすべて削除します。\n系統・便種別を問わず削除され、この操作は取り消せません。よろしいですか？")){$("bulkDeleteMessage").textContent="削除をキャンセルしました。";return;}
+  $("bulkDeleteMessage").textContent="一括削除中…";
+  const {error:deleteError}=await authClient.from("trips").delete().eq("stop",stop).gte("date",start).lte("date",end);
+  if(deleteError)throw deleteError;
+  trips=trips.filter(t=>!(t.stop===stop&&t.date>=start&&t.date<=end));
+  $("bulkDeleteMessage").textContent=range+" の「"+displayStopName(stop)+"」発の便を"+count+"便削除しました。";
+  renderAdmin();refreshViews();showToast(count+"便を一括削除したよ！");
+ }catch(error){
+  $("bulkDeleteMessage").textContent="一括削除できませんでした："+error.message;
+ }finally{$("bulkDeleteTrips").disabled=false;}
+}
 function displayStopName(stop){return String(stop).replace(/^正門前(?=（)/,"市川学園正門前")}
 function options(id,arr,first=false){$(id).innerHTML=(first?'<option value="すべて">すべて</option>':"")+arr.map(x=>`<option value="${x}">${displayStopName(x)}</option>`).join("")}
 function fillRoute(stopId,routeId,includeAll=true){options(routeId,stationRoutes[$(stopId).value]||[],includeAll)}
@@ -576,7 +615,7 @@ function fillRouteDetails(){
 }
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 options("adminStop",places);options("copyStop",places);
-const fixedPlaces=["本八幡駅","市川大野駅","西船橋駅","市川駅","市川学園（本八幡）","市川学園（市川大野）","市川学園（市川駅）"];options("fixedStop",fixedPlaces);$("fixedStartDate").value=today();$("fixedEndDate").value=today();$("fixedScheduleType").value="auto";$("fixedSingleDay").addEventListener("change",()=>{const single=$("fixedSingleDay").checked;$("fixedEndDate").disabled=single;if(single)$("fixedEndDate").value=$("fixedStartDate").value;updateFixedForm(true);});$("fixedStartDate").addEventListener("change",()=>{if($("fixedSingleDay").checked)$("fixedEndDate").value=$("fixedStartDate").value;updateFixedForm(true);});$("fixedEndDate").addEventListener("change",()=>updateFixedForm(false));$("fixedScheduleType").addEventListener("change",()=>updateFixedForm(true));$("fixedStop").addEventListener("change",()=>updateFixedForm(true));$("fixedHours").addEventListener("change",()=>updateFixedForm(false));$("fixedIgnoreDayWindow").addEventListener("change",()=>updateFixedForm(false));$("registerFixed").addEventListener("click",registerFixedSchedule);
+const fixedPlaces=["本八幡駅","市川大野駅","西船橋駅","市川駅","市川学園（本八幡）","市川学園（市川大野）","市川学園（市川駅）"];options("fixedStop",fixedPlaces);options("bulkDeleteStop",fixedPlaces);$("bulkDeleteStart").value=today();$("bulkDeleteEnd").value=today();$("bulkDeleteSingleDay").addEventListener("change",()=>{const single=$("bulkDeleteSingleDay").checked;$("bulkDeleteEnd").disabled=single;if(single)$("bulkDeleteEnd").value=$("bulkDeleteStart").value;});$("bulkDeleteStart").addEventListener("change",()=>{if($("bulkDeleteSingleDay").checked)$("bulkDeleteEnd").value=$("bulkDeleteStart").value;});$("bulkDeleteTrips").addEventListener("click",bulkDeleteTrips);$("fixedStartDate").value=today();$("fixedEndDate").value=today();$("fixedScheduleType").value="auto";$("fixedSingleDay").addEventListener("change",()=>{const single=$("fixedSingleDay").checked;$("fixedEndDate").disabled=single;if(single)$("fixedEndDate").value=$("fixedStartDate").value;updateFixedForm(true);});$("fixedStartDate").addEventListener("change",()=>{if($("fixedSingleDay").checked)$("fixedEndDate").value=$("fixedStartDate").value;updateFixedForm(true);});$("fixedEndDate").addEventListener("change",()=>updateFixedForm(false));$("fixedScheduleType").addEventListener("change",()=>updateFixedForm(true));$("fixedStop").addEventListener("change",()=>updateFixedForm(true));$("fixedHours").addEventListener("change",()=>updateFixedForm(false));$("fixedIgnoreDayWindow").addEventListener("change",()=>updateFixedForm(false));$("registerFixed").addEventListener("click",registerFixedSchedule);
 ["ttDate","addDate","adminDate","copyFrom","copyTo"].forEach(id=>$(id).value=today());
 fillRouteDetails();
 function go(page){document.querySelectorAll("main>section").forEach(x=>x.classList.add("hidden"));$(page).classList.remove("hidden");if(page==="departures"||page==="timetable")syncKeiseiModeControls();if(page==="departures")renderDepartures();if(page==="timetable")renderTimetable();if(page==="admin")refreshAuthState();window.scrollTo(0,0)}
