@@ -1086,12 +1086,12 @@ $("copyTrips").addEventListener("click",async()=>{
   const rows=source.map(t=>({date:to,time:t.time,stop:t.stop,route:t.route,display_dest:t.displayDest||"",via:t.via||""}));
   const {error:insertError}=await authClient.from("trips").insert(rows);
   if(insertError)throw insertError;
-  await loadSiteNotice();
-loadTripsFromCloud();showToast(source.length+"便をコピーしたよ！");
+  await loadTripsFromCloud();showToast(source.length+"便をコピーしたよ！");
  }catch(error){alert("コピーできませんでした："+error.message);await loadTripsFromCloud();}
  $("copyTrips").disabled=false;
 });
 renderDepartures();renderTimetable();
+loadSiteNotice();
 loadTripsFromCloud();
 setInterval(()=>{if(!$("departures").classList.contains("hidden"))renderDepartures();},60000);
 </script>
