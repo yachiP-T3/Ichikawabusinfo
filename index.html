@@ -101,7 +101,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.65</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.66</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -1087,7 +1087,7 @@ async function registerFixedSchedule(){
    fresh.push({date,time:row.time,stop:stop,route:row.route,display_dest:info?destinationFor(stop,row.route):"",via:info?viaFor(stop,row.route):""});
   }
  }
- if(!fresh.length){$("fixedMessage").textContent="登録対象の便がありません（時間帯・便種別・既存データを確認してね）。";return;}
+ if(!fresh.length){$("fixedMessage").textContent=duplicates.length?"今回追加する便はありません。対象の便はすでに登録済みです（重複："+duplicates.length+"便）。":"登録対象の便がありません（時間帯・便種別・固定時刻を確認してね）。";return;}
  $("registerFixed").disabled=true;$("fixedMessage").textContent="登録中…（"+dayCount+"日分）";
  const inserted=[];
  for(let offset=0;offset<fresh.length;offset+=500){
