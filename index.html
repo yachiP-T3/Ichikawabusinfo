@@ -589,8 +589,8 @@ function keiseiModeAvailable(stop){return keiseiHachimanStops.has(stop)}
 function shiftTripMinutes(trip,minutes){const [y,m,d]=trip.date.split("-").map(Number),[h,min]=trip.time.split(":").map(Number),dt=new Date(y,m-1,d,h,min+minutes);return {...trip,date:dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0"),time:String(dt.getHours()).padStart(2,"0")+":"+String(dt.getMinutes()).padStart(2,"0")};}
 function syncKeiseiModeControls(){for(const [prefix,stopId] of [["dep","depStop"],["tt","ttStop"]]){const visible=keiseiModeAvailable($(stopId).value);$(""+prefix+"KeiseiModeControl").classList.toggle("hidden",!visible);$(prefix+"KeiseiMode").checked=keiseiHachimanMode&&visible;}}
 function mapTrip(row){return {id:row.id,date:row.date,time:String(row.time||"").slice(0,5),stop:row.stop,route:row.route,displayDest:row.display_dest||"",via:row.via||""};}
-function queueTodayJST(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
-function queueTimeJST(value){return new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(value));}
+function queueTodayJST(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const v=Object.fromEntries(p.map(x=>[x.type,x.value]));return v.year+"-"+v.month+"-"+v.day;}
+function queueTimeJST(value){return new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(value));}
 function currentQueueTarget(stop){return QUEUE_TARGETS[stop]||null;}
 function queueStatusPanelHTML(stop){
  const target=currentQueueTarget(stop);if(!target)return "";
