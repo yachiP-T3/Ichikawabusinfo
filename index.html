@@ -82,20 +82,26 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 .guide-article p{margin:0 0 12px}
 .guide-article ul,.guide-article ol{padding-left:1.6em;line-height:1.9}
 .guide-intro{line-height:1.8}
-.site-notice{margin:16px 0 18px;border:1px solid #cfe2f2;border-left:5px solid #2587c8;background:#f4faff;border-radius:12px;padding:14px 16px}
-.site-notice h2{margin:0 0 7px;color:#1769aa;font-size:1.08rem}
-.site-notice details summary{cursor:pointer;color:#1769aa;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
+.site-notice{margin:16px 0 20px;border:2px solid #e6a23c;border-left:9px solid #e18a16;background:linear-gradient(135deg,#fff8df 0%,#fff1cf 100%);border-radius:14px;padding:17px 18px;box-shadow:0 3px 12px rgba(143,92,16,.13)}
+.site-notice h2{display:flex;align-items:center;gap:9px;margin:0 0 9px;color:#8a4b08;font-size:1.25rem;font-weight:900}
+.site-notice h2:before{content:"重要";display:inline-block;padding:3px 8px;background:#d97706;color:white;border-radius:6px;font-size:.72rem;letter-spacing:.04em}
+.site-notice details summary{cursor:pointer;color:#7c3f06;font-weight:850;font-size:1.05rem;line-height:1.65;overflow-wrap:anywhere}
 .site-notice details summary:hover{text-decoration:underline}
-.site-notice-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;margin-top:10px;padding-top:10px;border-top:1px solid #d8e7f3}
-.site-notice-empty{color:#687786}
+.site-notice-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin-top:11px;padding-top:11px;border-top:1px solid #edcf92;color:#57340d}
+.site-notice-empty{color:#805b2a;font-weight:650}
+#appLoading{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(245,248,251,.97);color:#1769aa;font-size:1.15rem;font-weight:800}
+#appLoading[hidden]{display:none}
+.app-loading-spinner{width:42px;height:42px;border:5px solid #d7eaf4;border-top-color:#2587c8;border-radius:50%;animation:appLoadingSpin .8s linear infinite}
+@keyframes appLoadingSpin{to{transform:rotate(360deg)}}
 
 </style>
 </head>
 <body>
+<div id="appLoading" role="status" aria-live="polite"><div class="app-loading-spinner" aria-hidden="true"></div><div>読み込み中…</div><div style="font-size:.82rem;font-weight:500;color:#667585">必要なデータを取得しています</div></div>
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.64</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.65</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -578,8 +584,6 @@ $("githubLogout").addEventListener("click",async()=>{
   currentAuthUser=null;updateAuthPanel();
 });
 authClient.auth.onAuthStateChange((_event,session)=>{currentAuthUser=session?.user||null;updateAuthPanel();});
-refreshAuthState();
-
 let trips=[];
 let tripsLoaded=false;
 let keiseiHachimanMode=false;
@@ -1160,7 +1164,15 @@ $("copyTrips").addEventListener("click",async()=>{
  $("copyTrips").disabled=false;
 });
 renderDepartures();renderTimetable();
- loadSiteNotice();loadTripsFromCloud();loadQueueStatuses();
+async function initializeSite(){
+ const loading=$("appLoading");
+ try{
+  await Promise.allSettled([loadSiteNotice(),loadTripsFromCloud(),loadQueueStatuses(),refreshAuthState()]);
+ }finally{
+  loading.hidden=true;
+ }
+}
+initializeSite();
 setInterval(()=>{if(!$("departures").classList.contains("hidden"))renderDepartures();},60000);
 </script>
 </body></html>
