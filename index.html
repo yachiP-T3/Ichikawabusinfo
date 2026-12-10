@@ -101,7 +101,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.66</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.67</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -416,10 +416,10 @@ const stationRoutes={
  "本八幡駅":["11","12","13","14","15","16","71","74","臨時"],
  "市川大野駅":["路線バス","臨時"],
  "西船橋駅":["一般"],
- "市川学園（本八幡）":["11","12","13","14","15","16","71","74","臨時","スクールバス"],
+ "市川学園（本八幡）":["11","12","13","14","15","16","71","74","臨時","スクールバス","不明"],
  "市川学園（市川大野）":["路線バス"],
- "正門前（本八幡）":["16","74","臨時","スクールバス"],
- "正門前（市川大野）":["臨時","スクールバス"],
+ "正門前（本八幡）":["16","74","臨時","スクールバス","不明"],
+ "正門前（市川大野）":["臨時","スクールバス","不明"],
  "正門前（西船橋）":["一般","貸切"],
  "市川学園（市川駅）":["市61"],
  "市川駅":["市61","市62"],
@@ -437,6 +437,7 @@ const routeMaster={
  "路線バス":{ends:["市川大野駅","市川学園"],via:""},
  "臨時":{ends:[],via:""},
  "スクールバス":{ends:[],via:""},
+ "不明":{ends:[],via:""},
  "一般":{ends:["西船橋駅","市川学園正門前"],via:"東中山駅停車"},
  "貸切":{ends:["西船橋駅","市川学園正門前"],via:"無停車"},
  "系統なし":{ends:["市川学園","市川駅"],via:""},
@@ -587,7 +588,7 @@ authClient.auth.onAuthStateChange((_event,session)=>{currentAuthUser=session?.us
 let trips=[];
 let tripsLoaded=false;
 let keiseiHachimanMode=false;
-const keiseiHachimanRoutes=["11","12","13","14","15","16","臨時","スクールバス"];
+const keiseiHachimanRoutes=["11","12","13","14","15","16","臨時","スクールバス","不明"];
 const keiseiHachimanStops=new Set(["本八幡駅","市川学園（本八幡）","正門前（本八幡）"]);
 function keiseiModeAvailable(stop){return keiseiHachimanStops.has(stop)}
 function shiftTripMinutes(trip,minutes){const [y,m,d]=trip.date.split("-").map(Number),[h,min]=trip.time.split(":").map(Number),dt=new Date(y,m-1,d,h,min+minutes);return {...trip,date:dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0"),time:String(dt.getHours()).padStart(2,"0")+":"+String(dt.getMinutes()).padStart(2,"0")};}
@@ -698,7 +699,7 @@ function destinationFor(stop,route){
  if(route==="系統なし"||route==="市61"||route==="市62")return stop==="市川学園（市川駅）"?"市川駅":stop==="市川駅"?"市川学園":"";
  if(route==="路線バス")return stop==="市川大野駅"?"本八幡駅":stop==="市川学園（市川大野）"?"市川大野駅方面":"";
  if(["13","14","15"].includes(route)&&stop==="市川大野駅")return "本八幡駅";
- if(route==="臨時"||route==="スクールバス"){
+ if(route==="臨時"||route==="スクールバス"||route==="不明"){
   if(stop==="本八幡駅")return "市川学園正門前";
   if(stop==="市川学園（本八幡）"||stop==="正門前（本八幡）")return "本八幡駅";
   if(stop==="市川大野駅")return "市川学園正門前";
