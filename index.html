@@ -724,7 +724,7 @@ function viaFor(stop,route){
  // 学園（本八幡）発の11/12〜16はすべて京成八幡駅経由。
  if(stop==="市川学園（本八幡）"&&["11/12","13","14","15","16"].includes(route))return "京成八幡駅";
  if(route==="14")return "京成八幡駅・市川大野駅　大野町四丁目回り";
- if(route==="臨時"||route==="スクールバス"){
+ if(route==="臨時"||route==="スクールバス"||route==="不明"){
   if(stop==="本八幡駅"||stop==="正門前（本八幡）"||stop==="市川学園（本八幡）")return "京成八幡駅";
   if(stop==="市川大野駅"||stop==="正門前（市川大野）")return "無停車";
  }
