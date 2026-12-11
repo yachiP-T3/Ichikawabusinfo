@@ -101,7 +101,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.69</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.70</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -992,9 +992,9 @@ const fixedScheduleData={
   holiday:"09:11-路線バス,09:31-路線バス,09:51-路線バス,10:16-路線バス,10:26-路線バス,10:41-路線バス,10:56-路線バス,11:11-路線バス,11:26-路線バス,11:41-路線バス,11:56-路線バス,12:11-路線バス,12:26-路線バス,12:41-路線バス,12:56-路線バス,13:11-路線バス,13:26-路線バス,13:41-路線バス,13:56-路線バス,14:11-路線バス,14:26-路線バス,14:41-路線バス,14:56-路線バス,15:11-路線バス,15:31-路線バス,15:51-路線バス,16:11-路線バス,16:25-路線バス,16:41-路線バス,17:01-路線バス,17:11-路線バス,17:26-路線バス,17:41-路線バス,17:56-路線バス,18:14-路線バス,18:26-路線バス,18:41-路線バス,18:56-路線バス,19:16-路線バス,19:35-路線バス,19:56-路線バス"
  },
  "市川学園（市川駅）":{
-  weekday:"15:08-系統なし,15:28-系統なし,15:48-系統なし,16:08-系統なし,16:31-系統なし,16:51-系統なし,17:11-系統なし,17:31-系統なし,17:51-系統なし,18:11-系統なし,18:31-系統なし,18:51-系統なし",
-  saturday:"13:18-系統なし,13:38-系統なし,14:08-系統なし,14:38-系統なし,14:53-系統なし,15:18-系統なし,15:28-系統なし,15:53-系統なし,16:18-系統なし,16:43-系統なし,16:58-系統なし,17:13-系統なし,17:33-系統なし,17:48-系統なし,18:08-系統なし,18:28-系統なし",
-  holiday:"13:28-系統なし,13:53-系統なし,14:28-系統なし,15:03-系統なし,15:18-系統なし,15:38-系統なし,16:18-系統なし,16:48-系統なし,17:18-系統なし,17:48-系統なし,18:23-系統なし,18:38-系統なし"
+  weekday:"09:08-系統なし,09:26-系統なし,09:48-系統なし,10:08-系統なし,10:28-系統なし,10:48-系統なし,11:08-系統なし,11:28-系統なし,11:48-系統なし,12:08-系統なし,12:28-系統なし,12:48-系統なし,13:03-系統なし,13:13-系統なし,13:28-系統なし,13:48-系統なし,14:08-系統なし,14:28-系統なし,14:48-系統なし,15:08-系統なし,15:28-系統なし,15:48-系統なし,16:08-系統なし,16:31-系統なし,16:51-系統なし,17:11-系統なし,17:31-系統なし,17:51-系統なし,18:11-系統なし,18:31-系統なし,18:51-系統なし,19:12-系統なし,19:47-系統なし",
+  saturday:"09:18-系統なし,09:38-系統なし,10:08-系統なし,10:38-系統なし,11:03-系統なし,11:18-系統なし,11:38-系統なし,11:58-系統なし,12:13-系統なし,12:48-系統なし,13:18-系統なし,13:38-系統なし,14:08-系統なし,14:38-系統なし,14:53-系統なし,15:18-系統なし,15:28-系統なし,15:53-系統なし,16:18-系統なし,16:43-系統なし,16:58-系統なし,17:13-系統なし,17:33-系統なし,17:48-系統なし,18:08-系統なし,18:28-系統なし,19:04-系統なし,19:39-系統なし",
+  holiday:"09:18-系統なし,09:48-系統なし,10:18-系統なし,10:48-系統なし,11:18-系統なし,11:38-系統なし,12:08-系統なし,12:38-系統なし,12:58-系統なし,13:28-系統なし,13:53-系統なし,14:28-系統なし,15:03-系統なし,15:18-系統なし,15:38-系統なし,16:18-系統なし,16:48-系統なし,17:18-系統なし,17:48-系統なし,18:23-系統なし,18:38-系統なし,19:04-系統なし,19:42-系統なし"
  },
  "市川駅":{
   weekday:"06:45-市62,07:05-市62,07:25-市62,07:45-市62,08:00-市61,08:20-市61,08:40-市61",
@@ -1032,7 +1032,7 @@ function updateFixedForm(resetChecks=true){
  const container=$("fixedHours");
  const previous=[...container.querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
  container.innerHTML=hours.length?hours.map(hour=>'<label style="display:inline-flex;align-items:center;gap:6px;margin:2px 8px 2px 0;padding:7px 10px;border:1px solid #d5dee7;border-radius:8px;background:#f8fafc"><input type="checkbox" value="'+hour+'" style="width:auto;margin:0">'+Number(hour)+'時台</label>').join(""):'<span class="muted">選択できる時間帯がありません。</span>';
- const defaults=mode==="auto"?(stop.endsWith("駅")?["06","07","08"]:["12","13","14","15","16","17","18"]):type==="weekday"?["15","16","17","18"]:["12","13","14","15","16","17","18"];
+ const defaults=stop==="市川学園（市川駅）"?hours:mode==="auto"?(stop.endsWith("駅")?["06","07","08"]:["12","13","14","15","16","17","18"]):type==="weekday"?["15","16","17","18"]:["12","13","14","15","16","17","18"];
  const checks=[...container.querySelectorAll('input[type="checkbox"]')];
  checks.forEach(input=>{input.checked=resetChecks?defaults.includes(input.value):previous.includes(input.value);});
  const selectedHours=checks.filter(input=>input.checked).map(input=>input.value);
@@ -1044,7 +1044,7 @@ function updateFixedForm(resetChecks=true){
    const d=new Date(date+"T00:00:00");d.setDate(d.getDate()+day);
    const dayDate=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
    const dayType=mode==="auto"?fixedDayType(dayDate):mode;
-   const dayWindow=mode==="auto"&&!$("fixedIgnoreDayWindow").checked?(stop.endsWith("駅")?["06","07","08"]:fixedHourWindow(dayDate)):null;
+   const dayWindow=mode==="auto"&&!$("fixedIgnoreDayWindow").checked?(stop==="市川学園（市川駅）"?null:stop.endsWith("駅")?["06","07","08"]:fixedHourWindow(dayDate)):null;
    previewRows.push(...fixedRowsForDate(stop,dayDate,dayType).filter(row=>selectedHours.includes(row.time.slice(0,2))&&(!dayWindow||dayWindow.includes(row.time.slice(0,2)))));
   }
  }
@@ -1076,7 +1076,7 @@ async function registerFixedSchedule(){
   const d=new Date(start+"T00:00:00");d.setDate(d.getDate()+day);
   const date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const type=mode==="auto"?fixedDayType(date):mode;
-  const dayWindow=mode==="auto"&&!$("fixedIgnoreDayWindow").checked?(stop.endsWith("駅")?["06","07","08"]:fixedHourWindow(date)):null;
+  const dayWindow=mode==="auto"&&!$("fixedIgnoreDayWindow").checked?(stop==="市川学園（市川駅）"?null:stop.endsWith("駅")?["06","07","08"]:fixedHourWindow(date)):null;
   const rows=fixedRowsForDate(stop,date,type);
   for(const row of rows){
    const hour=row.time.slice(0,2);
