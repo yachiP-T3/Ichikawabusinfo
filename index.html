@@ -101,7 +101,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <header>
   <div class="header-top">
     <div>
-      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.67</span></div>
+      <div class="brand" id="homeTitle" role="button" tabindex="0" title="ホームへ戻る">バス時刻表配信 <span style="color:#1769aa">created by yachiP</span> <span class="version">v1.68</span></div>
       <div class="sub">市川学園周辺バス停の時刻・発車情報</div>
     </div>
     <div class="header-actions">
@@ -664,18 +664,19 @@ async function bulkDeleteTrips(){
  $("bulkDeleteTrips").disabled=true;
  $("bulkDeleteMessage").textContent="削除対象を確認中…";
  try{
-  const {data,error}=await authClient.from("trips").select("id").eq("stop",stop).gte("date",start).lte("date",end);
+  const {count,error}=await authClient.from("trips").select("id",{count:"exact",head:true}).eq("stop",stop).gte("date",start).lte("date",end);
   if(error)throw error;
-  const count=(data||[]).length;
-  if(!count){$("bulkDeleteMessage").textContent="指定した期間・発車場所に削除する便はありません。";return;}
+  const targetCount=count??0;
+  if(!targetCount){$("bulkDeleteMessage").textContent="指定した期間・発車場所に削除する便はありません。";return;}
   const range=start===end?start:start+" ～ "+end;
-  if(!confirm(range+" の「"+displayStopName(stop)+"」発、"+count+"便をすべて削除します。\n系統・便種別を問わず削除され、この操作は取り消せません。よろしいですか？")){$("bulkDeleteMessage").textContent="削除をキャンセルしました。";return;}
+  if(!confirm(range+" の「"+displayStopName(stop)+"」発、"+targetCount+"便をすべて削除します。\\n系統・便種別を問わず削除され、この操作は取り消せません。よろしいですか？")){$("bulkDeleteMessage").textContent="削除をキャンセルしました。";return;}
   $("bulkDeleteMessage").textContent="一括削除中…";
-  const {error:deleteError}=await authClient.from("trips").delete().eq("stop",stop).gte("date",start).lte("date",end);
+  const {count:deletedCount,error:deleteError}=await authClient.from("trips").delete({count:"exact"}).eq("stop",stop).gte("date",start).lte("date",end);
   if(deleteError)throw deleteError;
+  if(deletedCount===null||deletedCount===undefined)throw new Error("削除件数を取得できませんでした。削除自体は完了している可能性があるため、登録済みの便を再読み込みして確認してください。");
   trips=trips.filter(t=>!(t.stop===stop&&t.date>=start&&t.date<=end));
-  $("bulkDeleteMessage").textContent=range+" の「"+displayStopName(stop)+"」発の便を"+count+"便削除しました。";
-  renderAdmin();refreshViews();showToast(count+"便を一括削除したよ！");
+  $("bulkDeleteMessage").textContent=range+" の「"+displayStopName(stop)+"」発の便を"+deletedCount+"便削除しました。";
+  renderAdmin();refreshViews();showToast(deletedCount+"便を一括削除したよ！");
  }catch(error){
   $("bulkDeleteMessage").textContent="一括削除できませんでした："+error.message;
  }finally{$("bulkDeleteTrips").disabled=false;}
